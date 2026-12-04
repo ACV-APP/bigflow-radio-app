@@ -1,1 +1,18 @@
+{
+  "name": "bigflow-radio-app",
+  "version": "1.0.0",
+  "description": "Big Flow Radio Official App (Android & iOS)",
+  "scripts": {
+    "sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.1.2"
+  }
+}
 
