@@ -17,7 +17,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Configurar Java 17
         uses: actions/setup-java@v4
@@ -44,17 +44,18 @@ jobs:
             sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>/' "$MANIFEST"
           fi
 
-      - name: Compilar APK
+      - name: Compilar y Renombrar APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/BigFlowRadio.apk
 
       - name: Subir APK terminado
         uses: actions/upload-artifact@v4
         with:
-          name: BigFlowRadio-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: BigFlowRadio-Android
+          path: android/app/build/outputs/apk/debug/BigFlowRadio.apk
 
   build-ios:
     name: Compilar iOS IPA
@@ -67,7 +68,7 @@ jobs:
       - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Instalar Capacitor y generar proyecto iOS
         run: |
@@ -86,7 +87,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" ios/App/App/Info.plist || true
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" ios/App/App/Info.plist || true
 
-      - name: Compilar IPA para iOS
+      - name: Compilar y Renombrar IPA para iOS
         run: |
           WORKSPACE_OR_PROJ=""
           if [ -d "ios/App/App.xcworkspace" ]; then
@@ -109,10 +110,10 @@ jobs:
 
           mkdir -p build/Payload
           cp -r build/BigFlowRadio.xcarchive/Products/Applications/App.app build/Payload/
-          cd build && zip -r BigFlowRadio-iOS.ipa Payload
+          cd build && zip -r BigFlowRadio.ipa Payload
 
       - name: Subir IPA terminado
         uses: actions/upload-artifact@v4
         with:
-          name: BigFlowRadio-iOS-IPA
-          path: build/BigFlowRadio-iOS.ipa
+          name: BigFlowRadio-iOS
+          path: build/BigFlowRadio.ipa
