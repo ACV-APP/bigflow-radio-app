@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#050507">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Big Flow Radio - Radio Stream</title>
+    <style>
+        :root {
+            --bg: #050507;
+            --card: #0e0e13;
+            --card-2: #15151d;
+            --red: #e50914;
+            --red-glow: rgba(229, 9, 20, 0.55);
+            --gold: #d4af37;
+            --gold-soft: rgba(212, 175, 55, 0.32);
+            --white: #ffffff;
+            --muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            width: 100%; height: 100dvh; background: var(--bg); color: var(--white);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+        .app {
+            width: 100%; height: 100%; max-width: 520px; margin: 0 auto;
+            display: flex; flex-direction: column; justify-content: space-between;
+            background: radial-gradient(circle at 50% 18%, #1d090d 0%, var(--bg) 62%);
+            padding: 12px 18px 14px 18px;
+        }
+        .top-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 10px; border-bottom: 1px solid var(--gold-soft);
+            flex-shrink: 0;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .app-logo {
+            width: 50px; height: 50px; border-radius: 13px;
+            flex-shrink: 0; display: block;
+            border: 1.5px solid var(--gold);
+            box-shadow: 0 0 14px var(--red-glow);
+            background: #07070c;
+        }
+        .brand-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+        .live-pill {
+            display: inline-flex; align-items: center; gap: 5px; width: fit-content;
+            background: rgba(229, 9, 20, 0.16); border: 1px solid var(--red);
+            color: var(--white); font-size: 9px; font-weight: 900;
+            padding: 2px 8px; border-radius: 999px; letter-spacing: 0.8px;
+        }
+        .live-dot {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--red);
+            box-shadow: 0 0 8px var(--red); animation: blink 1.4s infinite;
+        }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .brand-name { font-size: 15px; font-weight: 900; letter-spacing: 0.6px; white-space: nowrap; }
+        .brand-name span { color: var(--gold); }
+        .top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+        .icon-btn {
+            background: var(--card-2); border: 1px solid var(--gold-soft);
+            color: var(--white); width: 36px; height: 36px; border-radius: 50%;
+            font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .icon-btn.active { background: var(--gold); color: #050507; font-weight: 900; }
+        .stream-banner {
+            display: flex; justify-content: center; margin-top: 10px; flex-shrink: 0;
+        }
+        .stream-pill {
+            background: linear-gradient(135deg, var(--red), #9b060e);
+            color: var(--white);
+            border: 1px solid var(--gold);
+            box-shadow: 0 0 16px var(--red-glow);
+            padding: 8px 24px; border-radius: 999px;
+            font-size: 12px; font-weight: 900; letter-spacing: 0.8px;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .stage {
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 12px; min-height: 0; text-align: center;
+        }
+        .vinyl-wrap {
+            position: relative; width: 170px; height: 170px; border-radius: 50%;
+            padding: 6px;
+            background: conic-gradient(from 0deg, var(--gold), var(--red), #1a1a22, var(--gold));
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 28px var(--red-glow);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .vinyl-disc {
+            width: 100%; height: 100%; border-radius: 50%;
+            background: radial-gradient(circle, #1c1c24 0%, #07070a 72%);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            animation: spin 14s linear infinite; animation-play-state: paused;
+        }
+        .vinyl-wrap.playing .vinyl-disc { animation-play-state: running; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        .vinyl-logo { font-size: 15px; font-weight: 900; letter-spacing: 1px; color: var(--white); }
+        .vinyl-logo span { color: var(--gold); display: block; font-size: 11px; margin-top: 2px; }
+        .vinyl-hole {
+            width: 22px; height: 22px; border-radius: 50%; background: var(--bg);
+            border: 2px solid var(--gold); margin-top: 8px;
+        }
+        .eq-wave { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 22px; }
+        .eq-wave span { width: 4px; height: 5px; border-radius: 3px; background: var(--gold); }
+        .eq-wave span:nth-child(odd) { background: var(--red); }
+        .eq-wave.playing span { animation: wave 0.55s infinite alternate ease-in-out; }
+        .eq-wave.playing span:nth-child(2) { animation-delay: 0.12s; }
+        .eq-wave.playing span:nth-child(3) { animation-delay: 0.24s; }
+        .eq-wave.playing span:nth-child(4) { animation-delay: 0.36s; }
+        .eq-wave.playing span:nth-child(5) { animation-delay: 0.48s; }
+        @keyframes wave { 0% { height: 5px; } 100% { height: 22px; } }
+        .track-box { width: 100%; padding: 0 8px; }
+        .track-tag { font-size: 11px; font-weight: 900; color: var(--gold); letter-spacing: 1.2px; text-transform: uppercase; }
+        .track-title {
+            font-size: 20px; font-weight: 900; color: var(--white); margin-top: 4px;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .track-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+        .controls-panel {
+            background: var(--card); border: 1px solid var(--gold-soft);
+            border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 12px;
+            flex-shrink: 0;
+        }
+        .main-btns { display: flex; align-items: center; justify-content: center; gap: 22px; }
+        .ctrl-sm {
+            width: 42px; height: 42px; border-radius: 50%; background: var(--card-2);
+            border: 1px solid var(--border); color: var(--white); font-size: 15px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .ctrl-play {
+            width: 64px; height: 64px; border-radius: 50%; background: var(--red);
+            border: 2px solid var(--gold); color: var(--white); font-size: 24px;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 24px var(--red-glow);
+        }
+        .ctrl-play:active, .ctrl-sm:active { transform: scale(0.95); }
+        .vol-row { display: flex; align-items: center; gap: 10px; }
+        .vol-lbl { font-size: 11px; font-weight: 800; color: var(--gold); }
+        .vol-row input[type="range"] { flex: 1; accent-color: var(--red); cursor: pointer; }
+        .app-footer {
+            text-align: center; font-size: 11px; color: #6b7280;
+            padding-top: 8px; flex-shrink: 0;
+        }
+        .app-footer a { color: #9ca3af; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <audio id="main-audio" preload="none"></audio>
+
+    <div class="app">
+        <header class="top-bar">
+            <div class="brand">
+                <svg class="app-logo" viewBox="0 0 120 120" xmlns="http://w3.org" aria-label="Big Flow Radio">
+                    <defs>
+                        <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#a855f7"/>
+                            <stop offset="50%" stop-color="#e50914"/>
+                            <stop offset="100%" stop-color="#38bdf8"/>
+                        </linearGradient>
+                        <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fde047"/>
+                            <stop offset="100%" stop-color="#d4af37"/>
+                        </linearGradient>
+                        <linearGradient id="micGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#9ca3af"/>
+                            <stop offset="50%" stop-color="#ffffff"/>
+                            <stop offset="100%" stop-color="#6b7280"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="120" height="120" rx="24" fill="#07070c"/>
+                    <circle cx="60" cy="64" r="46" fill="none" stroke="url(#ringGrad)" stroke-width="4"/>
+                    <path d="M44 21 L50 11 L60 18 L70 11 L76 21 Z" fill="url(#goldGrad)"/>
+                    <path d="M26 62 C26 38, 94 38, 94 62" fill="none" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="20" y="52" width="10" height="22" rx="5" fill="#38bdf8"/>
+                    <rect x="90" y="52" width="10" height="22" rx="5" fill="#38bdf8"/>
+                    <rect x="49" y="34" width="22" height="34" rx="11" fill="url(#micGrad)"/>
+                    <line x1="53" y1="43" x2="67" y2="43" stroke="#1f2937" stroke-width="2.5"/>
+                    <line x1="53" y1="50" x2="67" y2="50" stroke="#1f2937" stroke-width="2.5"/>
+                    <line x1="53" y1="57" x2="67" y2="57" stroke="#1f2937" stroke-width="2.5"/>
+                    <rect x="24" y="74" width="72" height="20" rx="10" fill="#7e22ce" stroke="#d4af37" stroke-width="1.5"/>
+                    <text x="60" y="88" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="900" font-size="13" letter-spacing="0.5">BIG FLOW</text>
+                    <text x="60" y="106" text-anchor="middle" fill="#fde047" font-family="sans-serif" font-weight="800" font-size="10" letter-spacing="1.5">RADIO</text>
+                </svg>
+                <div class="brand-info">
+                    <span class="live-pill"><span class="live-dot"></span> EN VIVO</span>
+                    <span class="brand-name">BIG FLOW <span>RADIO</span></span>
+                </div>
+            </div>
+            <div class="top-btns">
+                <button type="button" class="icon-btn" id="btn-sleep" title="Temporizador">&#9201;</button>
+                <button type="button" class="icon-btn" id="btn-share" title="Compartir">&#10150;</button>
+            </div>
+        </header>
+
+        <div class="stream-banner">
+            <div class="stream-pill">&#128251; RADIO STREAM</div>
+        </div>
+
+        <main class="stage">
+            <div class="vinyl-wrap" id="vinyl-wrap">
+                <div class="vinyl-disc">
+                    <div class="vinyl-logo">BIG FLOW<span>RADIO</span></div>
+                    <div class="vinyl-hole"></div>
+                </div>
+            </div>
+
+            <div class="eq-wave" id="eq-wave">
+                <span></span><span></span><span></span><span></span><span></span>
+            </div>
+
+            <div class="track-box">
+                <div class="track-tag">&#9733; SEÑAL DIRECTA EN VIVO</div>
+                <div class="track-title">RADIO STREAM</div>
+                <div class="track-sub" id="track-sub">Pulsa Play para conectar</div>
+            </div>
+        </main>
+
+        <section class="controls-panel">
+            <div class="main-btns">
+                <button type="button" class="ctrl-sm" id="btn-reload" title="Reconectar señal">&#8635;</button>
+                <button type="button" class="ctrl-play" id="btn-play" title="Reproducir / Pausar">&#9654;</button>
+                <button type="button" class="ctrl-sm" id="btn-mute" title="Silenciar / Activar sonido">&#128266;</button>
+            </div>
+
+            <div class="vol-row">
+                <span class="vol-lbl">VOL</span>
+                <input type="range" id="vol-slider" min="0" max="1" step="0.02" value="0.9">
+                <span class="vol-lbl" id="sleep-badge"></span>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            APP Hecha por: <a id="credit-link" href="#" target="_blank" rel="noopener">Arte Creación Visual</a>
+        </footer>
+    </div>
+    <script>
+        (function () {
+            const SITE_ROOT   = ['https:/', 'bigflowradio.com'].join('/');
+            const STREAM_URL  = ['https:/', 'stream.zeno.fm', 'vhleycnvcnatv'].join('/');
+            const CREDIT_URL  = ['https:/', 'www.artecreacionvisual.mx'].join('/');
+
+            const creditLink  = document.getElementById('credit-link');
+            if (creditLink) creditLink.href = CREDIT_URL;
+
+            const audio       = document.getElementById('main-audio');
+            const vinylWrap   = document.getElementById('vinyl-wrap');
+            const eqWave      = document.getElementById('eq-wave');
+            const trackSub    = document.getElementById('track-sub');
+            const btnPlay     = document.getElementById('btn-play');
+            const btnReload   = document.getElementById('btn-reload');
+            const btnMute     = document.getElementById('btn-mute');
+            const volSlider   = document.getElementById('vol-slider');
+            const btnSleep    = document.getElementById('btn-sleep');
+            const sleepBadge  = document.getElementById('sleep-badge');
+            const btnShare    = document.getElementById('btn-share');
+
+            let isPlaying     = false;
+            let retryTimer    = null;
+            let sleepMinutes  = 0;
+            let sleepTimeout  = null;
+            let lastVol       = 0.9;
+            let isSharing     = false;
+
+            audio.volume = parseFloat(volSlider.value);
+
+            function setUIPlaying(playing) {
+                isPlaying = playing;
+                btnPlay.textContent = playing ? '\u275A\u275A' : '\u25B6';
+                vinylWrap.classList.toggle('playing', playing);
+                eqWave.classList.toggle('playing', playing);
+            }
+
+            function updateLockScreen() {
+                if (!('mediaSession' in navigator)) return;
+                navigator.mediaSession.metadata = new MediaMetadata({
+                    title: 'RADIO STREAM - Big Flow Radio',
+                    artist: 'Señal Oficial En Vivo 24/7',
+                    album: 'Big Flow Radio'
+                });
+                navigator.mediaSession.setActionHandler('play', playStream);
+                navigator.mediaSession.setActionHandler('pause', stopStream);
+            }
+
+            function playStream() {
+                clearTimeout(retryTimer);
+                trackSub.textContent = 'Conectando con señal maestra...';
+
+                audio.pause();
+                audio.src = STREAM_URL;
+                audio.load();
+
+                const p = audio.play();
+                if (p !== undefined) {
+                    p.then(function () {
+                        setUIPlaying(true);
+                        trackSub.textContent = 'Transmitiendo en vivo';
+                        updateLockScreen();
+                    }).catch(function () {
+                        setUIPlaying(false);
+                        trackSub.textContent = 'Pulsa Play para iniciar audio';
+                    });
+                }
+            }
+
+            function stopStream() {
+                clearTimeout(retryTimer);
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load();
+                setUIPlaying(false);
+                trackSub.textContent = 'En pausa';
+            }
+
+            audio.addEventListener('error', function () {
+                if (isPlaying) {
+                    trackSub.textContent = 'Reconectando señal...';
+                    retryTimer = setTimeout(playStream, 3000);
+                }
+            });
+
+            btnPlay.addEventListener('click', function () {
+                if (isPlaying) {
+                    stopStream();
+                } else {
+                    playStream();
+                }
+            });
+
+            btnReload.addEventListener('click', playStream);
+
+            btnMute.addEventListener('click', function () {
+                if (audio.volume > 0) {
+                    lastVol = audio.volume;
+                    audio.volume = 0;
+                    volSlider.value = '0';
+                    btnMute.innerHTML = '&#128263;';
+                } else {
+                    audio.volume = lastVol || 0.9;
+                    volSlider.value = String(audio.volume);
+                    btnMute.innerHTML = '&#128266;';
+                }
+            });
+
+            volSlider.addEventListener('input', function () {
+                const val = parseFloat(volSlider.value);
+                audio.volume = val;
+                if (val > 0) {
+                    lastVol = val;
+                    btnMute.innerHTML = '&#128266;';
+                } else {
+                    btnMute.innerHTML = '&#128263;';
+                }
+            });
+
+            btnSleep.addEventListener('click', function () {
+                clearTimeout(sleepTimeout);
+                const steps = new Array(0, 15, 30, 60);
+                sleepMinutes = steps[(steps.indexOf(sleepMinutes) + 1) % steps.length];
+                if (sleepMinutes === 0) {
+                    btnSleep.classList.remove('active');
+                    sleepBadge.textContent = '';
+                } else {
+                    btnSleep.classList.add('active');
+                    sleepBadge.textContent = sleepMinutes + 'm';
+                    sleepTimeout = setTimeout(function () {
+                        stopStream();
+                        sleepMinutes = 0;
+                        btnSleep.classList.remove('active');
+                        sleepBadge.textContent = '';
+                    }, sleepMinutes * 60000);
+                }
+            });
+
+            btnShare.addEventListener('click', function () {
+                if (isSharing) return;
+
+                const shareUrl = window.location.href.indexOf('http') === 0 ? window.location.href : SITE_ROOT;
+                const prevText = trackSub.textContent;
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(shareUrl).catch(function () {});
+                }
+
+                btnShare.classList.add('active');
+                trackSub.textContent = '\u2713 Enlace copiado y listo para compartir';
+                setTimeout(function () {
+                    btnShare.classList.remove('active');
+                    if (trackSub.textContent === '\u2713 Enlace copiado y listo para compartir') {
+                        trackSub.textContent = isPlaying ? 'Transmitiendo en vivo' : prevText;
+                    }
+                }, 2200);
+
+                if (navigator.share) {
+                    isSharing = true;
+                    navigator.share({
+                        title: 'Big Flow Radio',
+                        text: 'Escucha Big Flow Radio en vivo 24/7',
+                        url: shareUrl
+                    }).catch(function () {}).finally(function () {
+                        isSharing = false;
+                    });
+                }
+            });
+
+            updateLockScreen();
+        })();
+    </script>
+</body>
+</html>
