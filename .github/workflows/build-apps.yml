@@ -9,6 +9,7 @@ jobs:
   build-android:
     name: Compilar Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Descargar código del repositorio
         uses: actions/checkout@v4
@@ -57,7 +58,8 @@ jobs:
 
   build-ios:
     name: Compilar iOS IPA
-    runs-on: macos-14
+    runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Descargar código del repositorio
         uses: actions/checkout@v4
@@ -86,13 +88,25 @@ jobs:
 
       - name: Compilar IPA para iOS
         run: |
-          xcodebuild -project ios/App/App.xcodeproj \
+          WORKSPACE_OR_PROJ=""
+          if [ -d "ios/App/App.xcworkspace" ]; then
+            WORKSPACE_OR_PROJ="-workspace ios/App/App.xcworkspace"
+          else
+            WORKSPACE_OR_PROJ="-project ios/App/App.xcodeproj"
+          fi
+
+          xcodebuild $WORKSPACE_OR_PROJ \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -archivePath build/BigFlowRadio.xcarchive \
+            ARCHS=arm64 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             archive
+
           mkdir -p build/Payload
           cp -r build/BigFlowRadio.xcarchive/Products/Applications/App.app build/Payload/
           cd build && zip -r BigFlowRadio-iOS.ipa Payload
