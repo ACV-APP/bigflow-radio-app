@@ -1,0 +1,17 @@
+{
+  "appId": "com.bigflowradio.app",
+  "appName": "Big Flow Radio",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#050507"
+  },
+  "ios": {
+    "contentInset": "always",
+    "backgroundColor": "#050507"
+  }
+}
